@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yılbaşı Tombalası</title>
+<meta name="claude:search" content="Hesap gerektirmeyen yılbaşı tombalası. Sunucu torbadan sayı çeker, sayıları sesli okur ve ekranını TV'ye ya da görüntülü aramaya yansıtır; oyuncular kendi telefonlarında numaralı bir tombala kartı açıp işaretler. Çinko ya da tombala diyen oyuncunun kartı, kart numarasıyla sunucu ekranında kontrol edilir. Kırmızı ve altın renkli, kaydırmasız tek ekran Türk tombalası, bingo ya da lotto oyunu.">
+<style>
+@font-face{font-family:Fredoka;font-style:normal;font-display:swap;font-weight:300 900;src:url(fonts/fredoka-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Fredoka;font-style:normal;font-display:swap;font-weight:300 900;src:url(fonts/fredoka-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:300 900;src:url(fonts/nunito-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:300 900;src:url(fonts/nunito-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:dark;--bg:#6a0a19;--bg2:#520713;--ink:#fff4ea;--soft:#f5cfcf;--gold:#ffc93d;--card:#fffaf3;--cink:#2b0910;--line:rgba(255,255,255,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden}
+body{margin:0;color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;background:radial-gradient(circle at 10% 6%,rgba(255,201,61,.18),transparent 30%),radial-gradient(circle at 94% 40%,rgba(255,255,255,.07),transparent 28%),var(--bg)}
+h1,h2,.ball,.word{font-family:Fredoka,Nunito,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--gold);color:var(--cink);font-weight:800}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);white-space:nowrap}
+h2.sh{margin:0;font-size:17px;font-weight:600;color:var(--soft);flex:none}
+input.f{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);padding:0 12px;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:8px;padding:8px 14px 0;width:100%;max-width:1440px;margin:0 auto;flex:none;min-height:52px}
+.top h1{margin:0;font-size:clamp(21px,4vw,34px);line-height:1.05;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.tog{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:0 12px;font-weight:800;flex:none}
+.tog[aria-pressed=true]{background:var(--gold);color:var(--cink);border-color:var(--gold)}
+.view{flex:1 1 auto;min-height:0;width:100%;max-width:1440px;margin:0 auto}
+</style>
+<header class="top">
+  <h1>Yılbaşı Tombalası</h1>
+  <span class="chip hide" id="roleChip"></span>
+  <button class="tog hide" id="voiceBtn" aria-pressed="true">Ses</button>
+  <button class="tog hide" id="roleBtn">Rol değiştir</button>
+</header>
+
+<style>
+.start{display:grid;place-items:center;padding:16px}
+.choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;max-width:860px}
+.choice{border:0;border-radius:22px;padding:24px;text-align:start;background:var(--card);color:var(--cink);display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.choice b{font-family:Fredoka,sans-serif;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:700}
+.choice span{font-size:16px}
+.choice.h{background:var(--gold)}
+.lead{grid-column:1/-1;margin:0;text-align:center;color:var(--soft);font-size:17px}
+@media(max-width:600px){.choose{grid-template-columns:minmax(0,1fr)}.choice{padding:18px}}
+</style>
+<section class="view start hide" id="start">
+  <div class="choose">
+    <p class="lead">Hesap ya da kurulum gerekmez. Bu oyunda sen ne olacaksın?</p>
+    <button class="choice h" data-role="host"><b>Sunucuyum</b><span>Torbadan sayıları ben çekerim. Ekranımı TV'ye yansıtır ya da görüntülü aramada paylaşırım; sayılar sesli okunur.</span></button>
+    <button class="choice" data-role="player"><b>Oyuncuyum</b><span>Bana numaralı bir kart ver. Okunan sayıları işaretlerim, satır dolunca "çinko!" derim.</span></button>
+  </div>
+</section>
+
+<style>
+/* Sunucu: telefonda üstte top, altta menü; geniş ekranda üç sütun */
+.hostV{display:flex;flex-direction:column;gap:10px;padding:8px 14px 0}
+.col{display:contents}
+.now{order:1}.ctl{order:2}.pane{order:4}.tabbar{order:9}
+.pane{display:none;flex:1 1 auto;min-height:0;flex-direction:column;gap:10px;padding-bottom:10px}
+.hostV[data-tab=board] .pc-board,.hostV[data-tab=check] .pc-check,.hostV[data-tab=prizes] .pc-prizes{display:flex}
+.pane .sh{display:none}
+.tabbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:none;margin:0 -14px;border-top:1px solid var(--line);background:var(--bg2);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{min-height:56px;border:0;background:none;font-weight:800;font-size:15px;color:var(--soft);border-top:3px solid transparent;line-height:1.1}
+.tabbar button[aria-selected=true]{color:var(--ink);border-top-color:var(--gold)}
+@media(max-width:1000px),(max-height:599px){.hostV[data-tab=check] .now{display:none}}
+@media(max-height:599px) and (min-width:600px){
+  .hostV{display:grid;grid-template-columns:minmax(210px,32%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:16px;row-gap:8px}
+  .now,.hostV[data-tab=check] .now{display:grid;grid-column:1;grid-row:1}.ctl{grid-column:1;grid-row:2}
+  .pane{grid-column:2;grid-row:1/4}
+  .tabbar{grid-column:1/-1;grid-row:4}
+  .drawBtn{min-height:44px;font-size:18px}.sel{height:44px}
+  .hostV .selBox{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:4px 14px;align-content:start}.hostV .selBox .mini{grid-row:1/4}.hostV .verdict{font-size:18px}.hostV .selBox>p{font-size:14px}
+  .hostV .selBox.hide{display:none}
+  .hostV .prize{display:flex;gap:12px;align-items:baseline;padding:6px 12px}.hostV .prize b{flex:none}
+}
+@media(min-width:1001px) and (min-height:600px){
+  .hostV{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr) minmax(300px,.8fr);gap:22px;padding:12px 16px 16px}
+  .col{display:flex;flex-direction:column;gap:12px;min-height:0}
+  .pane{display:flex;padding:0}
+  .pc-prizes{flex:1 1 auto;overflow:auto}
+  .pane .sh{display:block}
+  .tabbar{display:none}
+}
+.now{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;flex:none}
+.ball{width:clamp(64px,11vh,120px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fffbe6,var(--gold) 46%,#d18800);color:var(--cink);display:grid;place-items:center;font-size:clamp(30px,5.4vh,58px);font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.4),inset 0 -8px 16px rgba(0,0,0,.15)}
+.ball.pop{animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3) rotate(-120deg)}70%{transform:scale(1.08)}100%{transform:none}}
+.word{font-size:clamp(20px,3.2vh,32px);margin:0;line-height:1.05;font-weight:600}
+.meta{color:var(--soft);margin:2px 0 6px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.last{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden;height:30px}
+.last span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);font-weight:800;font-size:13px}
+.ctl{flex:none;display:flex;gap:8px}
+.drawBtn{flex:2 1 0;min-height:52px;padding:0 16px;border:0;border-radius:14px;background:var(--gold);color:var(--cink);font-family:Fredoka,sans-serif;font-size:21px;font-weight:700;box-shadow:0 5px 0 #a96d00;margin-bottom:5px}
+.drawBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #a96d00}
+.drawBtn:disabled{opacity:.55}
+.sel{flex:1 1 0;height:52px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);padding:0 8px;font-size:16px}
+@media(min-width:1001px) and (min-height:600px){
+  .now{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:10px}
+  .ball{width:clamp(100px,19vh,200px);font-size:clamp(44px,8.6vh,96px)}
+  .last{justify-content:center;flex-wrap:wrap;height:auto;max-height:64px}
+  .meta{white-space:normal}
+}
+.boardWrap{flex:1 1 0;min-height:0;container-type:size;display:grid;place-items:center}
+.board{width:min(100cqw,calc(100cqh * 10 / 9));display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.board span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(10px,min(3.6cqw,4cqh),24px);background:rgba(255,255,255,.08);color:rgba(255,244,234,.5)}
+.board span.d{background:#fff;color:var(--cink)}
+.board span.l{background:var(--gold);color:var(--cink);box-shadow:0 0 0 3px rgba(255,201,61,.4)}
+.plist{display:grid;gap:8px;align-content:start}
+.prize{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg2)}
+.prize b{display:block;font-family:Fredoka,sans-serif;font-size:18px;font-weight:600}
+.prize small{display:block;color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+.prize.won{background:var(--gold);color:var(--cink);border-color:var(--gold)}
+.prize.won small{color:var(--cink);font-weight:800}
+.chk{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.chk .nm{flex:2 1 100px}.chk .no{flex:1 1 80px}
+.selBox{flex:none;display:flex;flex-direction:column;gap:6px;color:var(--soft);font-size:14px;border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--bg2)}
+.selBox p{margin:0}
+.roster{list-style:none;margin:0;padding:0;flex:1 1 0;min-height:0;overflow:auto;display:grid;gap:6px;align-content:start}
+.roster button{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:46px;padding:6px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);text-align:start}
+.roster button.on{border-color:var(--gold)}
+.roster b{font-size:16px;overflow-wrap:anywhere}
+.roster small{color:var(--soft)}
+.roster em{margin-left:auto;font-style:normal;font-family:Fredoka,sans-serif;font-size:18px;font-weight:600;white-space:nowrap}
+.roster .chip.g{background:var(--gold);color:var(--cink);font-weight:800}
+.roster li.hint{color:var(--soft);font-size:15px}
+.verdict{font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;color:var(--ink)}
+.awards{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section class="view hostV hide" id="host" data-tab="board">
+  <div class="col">
+    <div class="now">
+      <div class="ball" id="ball">?</div>
+      <div><p class="word" id="word">Torba hazır</p><p class="meta" id="meta">90 top torbada</p><div class="last" id="last"></div></div>
+    </div>
+    <div class="ctl">
+      <button class="drawBtn" id="drawBtn">İlk topu çek</button>
+      <select class="sel" id="autoSel" aria-label="Çekiş hızı"><option value="0">Elle</option><option value="5">Her 5 sn</option><option value="8">Her 8 sn</option><option value="12">Her 12 sn</option></select>
+    </div>
+    <div class="pane pc-prizes">
+      <h2 class="sh">Ödüller</h2>
+      <div class="plist" id="prizes"></div>
+      <div class="awards"><button class="btn ghost" id="newRound">Yeni el başlat</button><button class="btn ghost" id="clearRoster">Listeyi temizle</button></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="pane pc-board"><h2 class="sh">Tahta</h2><div class="boardWrap"><div class="board" id="board"></div></div></div>
+  </div>
+  <div class="col">
+    <div class="pane pc-check">
+      <h2 class="sh">Oyuncular <span class="pcount"></span></h2>
+      <form class="chk" id="addForm">
+        <input class="f nm" id="addName" maxlength="20" placeholder="Ad" aria-label="Oyuncunun adı" autocomplete="off">
+        <input class="f no" id="addCode" inputmode="numeric" maxlength="4" placeholder="Kart no" aria-label="Kart numarası" autocomplete="off">
+        <button class="btn" type="submit">Ekle</button>
+      </form>
+      <div class="selBox hide" id="selBox"></div>
+      <ul class="roster" id="roster"></ul>
+    </div>
+  </div>
+  <nav class="tabbar" role="tablist">
+    <button role="tab" data-t="board" aria-selected="true">Tahta</button>
+    <button role="tab" data-t="check" aria-selected="false">Oyuncular <span class="pcount"></span></button>
+    <button role="tab" data-t="prizes" aria-selected="false">Ödüller</button>
+  </nav>
+</section>
+
+<style>
+.playerV{display:flex;flex-direction:column;gap:10px;padding:10px 14px 14px}
+.cardWrap{flex:1 1 0;min-height:90px;container-type:size;display:grid;place-items:center}
+.tcard{width:min(100cqw,calc((100cqh - 40px) * 2.8));background:var(--card);border-radius:16px;padding:8px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.tcard .head{display:flex;justify-content:space-between;gap:10px;color:var(--cink);padding:0 6px 6px;font-weight:800;font-size:15px}
+.trow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;padding:2px;border-radius:10px;border:2px solid transparent}
+.trow.full{border-color:var(--gold);background:#fff0bd}
+.cell{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(12px,min(4.6cqw,12.5cqh),34px);border:0;padding:0;color:var(--cink);background:#fff;box-shadow:inset 0 0 0 1.5px #ecd9ca;position:relative}
+.cell.e{background:repeating-linear-gradient(45deg,#f4e2d3 0 5px,#fbf1e6 5px 10px);box-shadow:none;cursor:default}
+.cell.m::after{content:"";position:absolute;inset:10%;border-radius:50%;background:rgba(196,14,44,.85)}
+.cell.h{background:var(--gold);box-shadow:none}
+.cell span{position:relative;z-index:1}
+.cell.m span{color:#fff}
+.mini{container-type:inline-size;flex:none}
+.mini .tcard{width:100%;max-width:480px;box-shadow:none}
+.mini .cell{font-size:clamp(11px,4.4cqw,22px)}
+.pinfo{flex:none;text-align:center}
+.status{font-family:Fredoka,sans-serif;font-size:clamp(20px,3vh,28px);font-weight:600;margin:0}
+.pinfo p.sub{margin:2px 0 0;color:var(--soft);font-size:15px}
+.popts{flex:none;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.popts form{display:flex;gap:8px}
+.popts .f{width:110px}
+</style>
+<section class="view playerV hide" id="player">
+  <div class="cardWrap"><div class="tcard"><div class="head"><span>Kart no <b id="pCode"></b></span><span id="pLeft"></span></div><div id="pGrid"></div></div></div>
+  <div class="pinfo"><p class="status" id="pStatus"></p><p class="sub" id="pSub"></p></div>
+  <div class="popts">
+    <button class="btn ghost" id="pClear">İşaretleri sil</button>
+    <button class="btn ghost" id="pNew">Yeni kart</button>
+    <form id="pOpen"><input class="f" id="pOpenCode" inputmode="numeric" maxlength="4" placeholder="Kart no" aria-label="Kart numarasıyla aç"><button class="btn ghost" type="submit">Aç</button></form>
+  </div>
+</section>
+<style>
+.banner{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(34,0,7,.88);text-align:center;padding:20px;overflow:hidden}
+.bwrap{position:relative;z-index:1;max-width:640px}
+.btitle{font-family:Fredoka,sans-serif;font-size:clamp(52px,13vw,110px);font-weight:700;line-height:1;color:var(--gold);margin:0;animation:pop .7s}
+.bnames{font-size:clamp(20px,4vw,28px);font-weight:800;margin:16px 0 6px;overflow-wrap:anywhere}
+.bprize{color:var(--soft);margin:0 0 20px;font-size:18px;overflow-wrap:anywhere}
+#confetti{position:absolute;inset:0;pointer-events:none}
+#confetti i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;background:#fff;color:var(--cink);padding:10px 16px;border-radius:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:calc(100% - 32px)}
+</style>
+<div class="banner hide" id="banner" role="alert">
+  <div id="confetti"></div>
+  <div class="bwrap"><p class="btitle" id="bTitle"></p><p class="bnames" id="bNames"></p><p class="bprize" id="bPrize"></p><button class="btn" id="bClose">Devam</button></div>
+</div>
+<div class="toast hide" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const K={c1:'1. Çinko',c2:'2. Çinko',t:'Tombala'},NEED={c1:1,c2:2,t:3};
+const B=['','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz'],O=['','on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan'];
+const word=n=>(O[Math.floor(n/10)]+' '+B[n%10]).trim();
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const load=(k,d)=>{try{const v=JSON.parse(store.get(k));return v==null?d:v}catch(e){return d}};
+
+let role=store.get('tmb2-role')||'';
+let H=load('tmb2-host',null);
+if(!H||!Array.isArray(H.drawn))H={drawn:[],win:{},auto:0};
+if(!Array.isArray(H.players))H.players=[];
+let Pl=load('tmb2-player',null);
+if(!Pl||!(Pl.code>=1000&&Pl.code<=9999))Pl=null;
+let voice=store.get('tmb2-voice')!=='0';
+let sel=null,timer=null,timerSec=0,lastRows=null,toastT=null,bannerT=null;
+const armed={};
+const saveH=()=>store.set('tmb2-host',JSON.stringify(H));
+const saveP=()=>store.set('tmb2-player',JSON.stringify(Pl));
+
+/* Kart numarasından her cihazda aynı kartı üreten tohumlu rastgele sayı */
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeCard(code){
+  const R=rng(code*7919+13);
+  for(let t=0;t<500;t++){
+    const cnt=Array(9).fill(1);let extra=6;
+    while(extra){const c=Math.floor(R()*9);if(cnt[c]<3){cnt[c]++;extra--}}
+    const rows=[0,0,0],g=[Array(9).fill(0),Array(9).fill(0),Array(9).fill(0)];
+    const order=[...Array(9).keys()].map(c=>[c,cnt[c]*10+R()]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+    let ok=true;
+    for(const c of order){
+      const av=[0,1,2].filter(r=>rows[r]<5).map(r=>[r,rows[r]+R()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+      if(av.length<cnt[c]){ok=false;break}
+      av.slice(0,cnt[c]).forEach(r=>{g[r][c]=1;rows[r]++});
+    }
+    if(!ok||rows.some(x=>x!==5))continue;
+    for(let c=0;c<9;c++){
+      const lo=c===0?1:c*10,hi=c===8?90:c*10+9,pool=[];
+      for(let n=lo;n<=hi;n++)pool.push(n);
+      const pick=[];
+      while(pick.length<cnt[c])pick.push(pool.splice(Math.floor(R()*pool.length),1)[0]);
+      pick.sort((a,b)=>a-b);let i=0;
+      for(let r=0;r<3;r++)if(g[r][c])g[r][c]=pick[i++];
+    }
+    return g.flat();
+  }
+  return null;
+}
+const rowsOf=(card,set)=>[0,1,2].map(i=>card.slice(i*9,i*9+9).filter(Boolean)).map(r=>({nums:r,miss:r.filter(n=>!set.has(n))}));
+const fullRows=(card,set)=>rowsOf(card,set).filter(r=>!r.miss.length).length;
+function cardHTML(card,cls,btn){
+  let h='';
+  for(let r=0;r<3;r++){
+    const row=card.slice(r*9,r*9+9),full=row.filter(Boolean).every(n=>cls(n).includes('m')||cls(n).includes('h'));
+    h+=`<div class="trow${full?' full':''}">`+row.map(n=>!n?'<span class="cell e"></span>':btn?`<button class="cell ${cls(n)}" data-n="${n}" aria-label="${n}"><span>${n}</span></button>`:`<span class="cell ${cls(n)}"><span>${n}</span></span>`).join('')+'</div>';
+  }
+  return h;
+}
+
+function toast(t){const el=$('toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),2800)}
+function say(t){if(!voice)return;try{if(window.AndroidTTS){AndroidTTS.speak(t);return}if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function hush(){try{window.AndroidTTS?AndroidTTS.stop():speechSynthesis.cancel()}catch(e){}}
+function pop(){const b=$('ball');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+function banner(title,names,sub,speak){
+  $('bTitle').textContent=title;$('bNames').textContent=names;$('bPrize').textContent=sub;
+  $('confetti').innerHTML=Array.from({length:70},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${['#ffc93d','#fff','#ff5470','#ffe6a0'][i%4]};animation-delay:${(Math.random()*1.4).toFixed(2)}s;animation-duration:${(2.2+Math.random()*2).toFixed(2)}s"></i>`).join('');
+  $('banner').classList.remove('hide');
+  if(speak)say(speak);
+  clearTimeout(bannerT);bannerT=setTimeout(()=>$('banner').classList.add('hide'),8000);
+}
+function twoStep(btn,fn){
+  if(armed[btn.id]){clearTimeout(armed[btn.id].t);btn.textContent=armed[btn.id].label;delete armed[btn.id];fn();return}
+  armed[btn.id]={label:btn.textContent,t:setTimeout(()=>{if(armed[btn.id]){btn.textContent=armed[btn.id].label;delete armed[btn.id]}},4000)};
+  btn.textContent='Emin misin? Tekrar dokun';
+}
+
+/* ---------- görünüm ---------- */
+function show(){
+  $('start').classList.toggle('hide',!!role);
+  $('host').classList.toggle('hide',role!=='host');
+  $('player').classList.toggle('hide',role!=='player');
+  $('roleChip').classList.toggle('hide',!role);
+  $('roleChip').textContent=role==='host'?'sunucu':'oyuncu';
+  $('roleBtn').classList.toggle('hide',!role);
+  $('voiceBtn').classList.toggle('hide',role!=='host');
+  $('voiceBtn').setAttribute('aria-pressed',voice);
+  if(role==='host')renderHost();
+  if(role==='player'){if(!Pl){Pl={code:1000+Math.floor(Math.random()*9000),marks:[]};saveP()}renderPlayer()}
+  syncTimer();
+}
+
+/* ---------- sunucu ---------- */
+const done=()=>!!(H.win.t&&H.win.t.length);
+function renderHost(){
+  const d=H.drawn,last=d[d.length-1];
+  $('ball').textContent=last||'?';
+  $('word').textContent=last?word(last):'Torba hazır';
+  $('meta').textContent=done()?'Tombala çıktı, el bitti.':`${d.length}/90 çekildi · ${90-d.length} top torbada`;
+  $('last').innerHTML=d.slice(-7,-1).reverse().map(n=>`<span>${n}</span>`).join('');
+  $('drawBtn').disabled=d.length>=90||done();
+  $('drawBtn').textContent=done()?'El bitti':d.length?'Torbadan çek':'İlk topu çek';
+  $('autoSel').value=String(H.auto||0);
+  const set=new Set(d);
+  let b='';for(let n=1;n<=90;n++)b+=`<span class="${n===last?'l':set.has(n)?'d':''}">${n}</span>`;
+  $('board').innerHTML=b;
+  $('prizes').innerHTML=Object.keys(K).map(k=>{const w=H.win[k]||[];return `<div class="prize${w.length?' won':''}"><b>${K[k]}</b><small>${w.length?w.map(x=>`${esc(x.name)} · kart ${x.code} · ${x.n}. top`).join('<br>'):'Bekleniyor'}</small></div>`}).join('');
+  renderRoster();
+}
+function renderRoster(){
+  const set=new Set(H.drawn);
+  document.querySelectorAll('.pcount').forEach(x=>x.textContent=H.players.length?`(${H.players.length})`:'');
+  const list=H.players.map(p=>{const c=makeCard(p.code);return{p,c,left:c.filter(n=>n&&!set.has(n)).length,rows:fullRows(c,set)}}).sort((a,b)=>a.left-b.left);
+  $('roster').innerHTML=list.length?list.map(({p,left,rows})=>{
+    const w=Object.keys(K).filter(k=>(H.win[k]||[]).some(x=>x.code===p.code)).map(k=>`<span class="chip g">${K[k]}</span>`).join('');
+    return `<li><button data-code="${p.code}" class="${sel===p.code?'on':''}"><b>${esc(p.name)}</b><small>kart ${p.code}</small>${w}${rows&&!w?`<span class="chip">${rows} satır</span>`:''}<em>${left} kaldı</em></button></li>`;
+  }).join(''):'<li class="hint">Oyun başlamadan herkes kartının üstündeki numarayı söylesin, adıyla buraya ekle. Her çekilişte kartlar kendiliğinden kontrol edilir; çinko ve tombala ekranda ilan edilir.</li>';
+  const it=list.find(x=>x.p.code===sel),box=$('selBox');
+  box.classList.toggle('hide',!it);
+  if(!it){sel=null;return}
+  const miss=rowsOf(it.c,set).map((r,i)=>r.miss.length?`${i+1}. satırda eksik: ${r.miss.join(', ')}`:`${i+1}. satır tamam`).join(' · ');
+  box.innerHTML=`<div class="mini"><div class="tcard"><div class="head"><span>${esc(it.p.name)}</span><span>Kart no ${it.p.code}</span></div>${cardHTML(it.c,n=>set.has(n)?'h':'')}</div></div>
+  <p class="verdict">${it.rows===3?'Tombala!':it.rows?`${it.rows} satır tamam`:`${it.left} sayı kaldı`}</p><p>${miss}</p>
+  <div class="awards"><button class="btn ghost" id="rmBtn">Listeden çıkar</button><button class="btn ghost" id="selClose">Kapat</button></div>`;
+}
+function award(){
+  const set=new Set(H.drawn),res=H.players.map(p=>({p,r:fullRows(makeCard(p.code),set)})),ev=[];
+  for(const k of Object.keys(K)){
+    if((H.win[k]||[]).length)continue;
+    const w=res.filter(x=>x.r>=NEED[k]);
+    if(!w.length)continue;
+    H.win[k]=w.map(x=>({name:x.p.name,code:x.p.code,n:H.drawn.length}));ev.push(k);
+    if(k==='t')H.auto=0;
+  }
+  return ev;
+}
+function announce(ev){
+  if(!ev.length)return;
+  const l=ev[ev.length-1],names=k=>H.win[k].map(w=>w.name).join(', ');
+  banner(K[l]+'!',ev.map(k=>(ev.length>1?K[k]+': ':'')+names(k)).join(' · '),`${H.drawn.length}. topta geldi`,ev.map(k=>`${K[k]}! ${names(k)}`).join('. '));
+}
+function draw(){
+  if(H.drawn.length>=90||done())return;
+  const set=new Set(H.drawn),pool=[];
+  for(let n=1;n<=90;n++)if(!set.has(n))pool.push(n);
+  const n=pool[Math.floor(Math.random()*pool.length)];
+  H.drawn.push(n);const ev=award();saveH();renderHost();pop();say(word(n));announce(ev);syncTimer();
+}
+function syncTimer(){
+  const want=role==='host'&&!done()&&H.drawn.length<90&&H.auto>0?H.auto:0;
+  if(want===timerSec)return;
+  clearInterval(timer);timer=null;timerSec=want;
+  if(want)timer=setInterval(()=>{draw();syncTimer()},want*1000);
+}
+
+/* ---------- oyuncu ---------- */
+function renderPlayer(){
+  const card=makeCard(Pl.code),m=new Set(Pl.marks),rows=fullRows(card,m),marked=card.filter(n=>n&&m.has(n)).length;
+  $('pCode').textContent=Pl.code;
+  $('pLeft').textContent=`${15-marked} sayı kaldı`;
+  $('pGrid').innerHTML=cardHTML(card,n=>m.has(n)?'m':'',true);
+  const t=['Okunan sayıyı kartında işaretle','Çinko!','2. çinko!','TOMBALA!'][rows];
+  $('pStatus').textContent=t;
+  $('pSub').textContent=rows?'Sesini yükselt! Sunucunun ekranı da kontrol ediyor.':`Oyun başlamadan kart numaranı sunucuya söyle: ${Pl.code}`;
+  if(lastRows!==null&&rows>lastRows)banner(t,`Kart numaran: ${Pl.code}`,'Sunucunun ekranında da ilan edilecek.');
+  lastRows=rows;
+}
+
+/* ---------- olaylar ---------- */
+document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>{role=b.dataset.role;store.set('tmb2-role',role);lastRows=null;show();if(role==='host'&&voice)say('Tombala başlıyor')}));
+$('roleBtn').addEventListener('click',()=>{role='';store.set('tmb2-role','');show()});
+$('voiceBtn').addEventListener('click',()=>{voice=!voice;store.set('tmb2-voice',voice?'1':'0');$('voiceBtn').setAttribute('aria-pressed',voice);if(voice)say('Sesli okuma açık');else hush()});
+$('drawBtn').addEventListener('click',draw);
+$('autoSel').addEventListener('change',e=>{H.auto=+e.target.value;saveH();syncTimer()});
+$('newRound').addEventListener('click',e=>twoStep(e.currentTarget,()=>{H={drawn:[],win:{},auto:0,players:H.players};saveH();renderHost();syncTimer();toast('Yeni el başladı')}));
+document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;$('host').dataset.tab=b.dataset.t;document.querySelectorAll('.tabbar button').forEach(x=>x.setAttribute('aria-selected',x===b))});
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const c=parseInt($('addCode').value,10);
+  if(!(c>=1000&&c<=9999)){toast('Kart numarası 4 haneli olmalı');return}
+  const dup=H.players.find(p=>p.code===c);
+  if(dup){toast(`Bu kart zaten listede: ${dup.name}`);return}
+  const name=$('addName').value.trim().slice(0,20)||'Oyuncu '+(H.players.length+1);
+  H.players.push({name,code:c});
+  const ev=award();saveH();renderHost();syncTimer();announce(ev);
+  $('addName').value='';$('addCode').value='';$('addName').focus();
+  toast(`${name} eklendi`);
+});
+$('roster').addEventListener('click',e=>{const b=e.target.closest('button[data-code]');if(!b)return;const c=+b.dataset.code;sel=sel===c?null:c;renderRoster()});
+$('selBox').addEventListener('click',e=>{
+  if(e.target.id==='selClose'){sel=null;renderRoster()}
+  if(e.target.id==='rmBtn')twoStep(e.target,()=>{H.players=H.players.filter(p=>p.code!==sel);sel=null;saveH();renderRoster()});
+});
+$('clearRoster').addEventListener('click',e=>{if(!H.players.length)return;twoStep(e.currentTarget,()=>{H.players=[];sel=null;saveH();renderRoster();toast('Liste temizlendi')})});
+$('pGrid').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-n]');if(!b)return;
+  const n=+b.dataset.n,m=new Set(Pl.marks);
+  m.has(n)?m.delete(n):m.add(n);Pl.marks=[...m];saveP();renderPlayer();
+});
+$('pClear').addEventListener('click',e=>{if(!Pl.marks.length)return;twoStep(e.currentTarget,()=>{Pl.marks=[];saveP();lastRows=null;renderPlayer()})});
+$('pNew').addEventListener('click',e=>{
+  const go=()=>{Pl={code:1000+Math.floor(Math.random()*9000),marks:[]};saveP();lastRows=null;renderPlayer()};
+  Pl.marks.length?twoStep(e.currentTarget,go):go();
+});
+$('pOpen').addEventListener('submit',e=>{
+  e.preventDefault();
+  const c=parseInt($('pOpenCode').value,10);
+  if(!(c>=1000&&c<=9999)){toast('Kart numarası 4 haneli olmalı');return}
+  if(c!==Pl.code){Pl={code:c,marks:[]};saveP();lastRows=null}
+  $('pOpenCode').value='';renderPlayer();
+});
+$('bClose').addEventListener('click',()=>$('banner').classList.add('hide'));
+/* Android geri tuşu: önce açık duyuruyu kapat, sonra rol ekranına dön, en son uygulamadan çık */
+window.appBack=()=>{if(!$('banner').classList.contains('hide')){$('banner').classList.add('hide');return true}if(role){role='';store.set('tmb2-role','');show();return true}return false};
+show();
+}
+</script>
+</body>
+</html>

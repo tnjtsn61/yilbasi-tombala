@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+def buildNo = (project.findProperty('buildNo') ?: '1').toString()
+
+android {
+    namespace 'com.tombala.yilbasi'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.tombala.yilbasi'
+        minSdk 24
+        targetSdk 34
+        versionCode buildNo.toInteger()
+        versionName "1.${buildNo}"
+    }
+
+    // Sabit imza: her yeni sürüm eskisinin üzerine kurulabilsin diye
+    // depodaki standart Android hata ayıklama anahtarı kullanılır (parola: android).
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
