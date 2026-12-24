@@ -1,4 +1,4 @@
-name: APK derle
+name: Uygulamayı derle
 
 on:
   push:
@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -21,18 +23,31 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.13'
 
-      - name: APK'yı derle
+      - name: Telefona doğrudan kurulacak APK
         run: gradle assembleDebug -PbuildNo=${{ github.run_number }} --no-daemon
 
-      - name: Dosyayı adlandır
-        run: cp app/build/outputs/apk/debug/app-debug.apk YilbasiTombalasi.apk
+      - name: Google Play paketi (AAB)
+        if: env.UPLOAD_STORE_PASSWORD != ''
+        env:
+          UPLOAD_KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+        run: |
+          echo "$UPLOAD_KEYSTORE_B64" | base64 -d > app/upload.keystore
+          gradle bundleRelease -PbuildNo=${{ github.run_number }} --no-daemon
+          rm -f app/upload.keystore
+
+      - name: Dosyaları adlandır
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk YilbasiTombalasi.apk
+          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
+            cp app/build/outputs/bundle/release/app-release.aab YilbasiTombalasi-GooglePlay.aab
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
-          name: YilbasiTombalasi-apk
-          path: YilbasiTombalasi.apk
+          name: YilbasiTombalasi
+          path: YilbasiTombalasi*
 
       - name: İndirme sayfasına koy
         uses: softprops/action-gh-release@v2
@@ -40,6 +55,6 @@ jobs:
           tag_name: v1.${{ github.run_number }}
           name: Yılbaşı Tombalası 1.${{ github.run_number }}
           body: |
-            Telefona kurmak için aşağıdaki YilbasiTombalasi.apk dosyasını indirip açın.
-            Android "bilinmeyen kaynak" uyarısı verirse bu kaynağa izin verin.
-          files: YilbasiTombalasi.apk
+            **YilbasiTombalasi.apk**: telefona doğrudan kurmak için indirip açın. Android "bilinmeyen kaynak" uyarısı verirse bu kaynağa izin verin.
+            **YilbasiTombalasi-GooglePlay.aab**: yalnızca Google Play Console'a yüklemek içindir, telefona kurulmaz.
+          files: YilbasiTombalasi*

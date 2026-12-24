@@ -6,30 +6,45 @@ def buildNo = (project.findProperty('buildNo') ?: '1').toString()
 
 android {
     namespace 'com.tombala.yilbasi'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.tombala.yilbasi'
         minSdk 24
-        targetSdk 34
+        targetSdk 36
         versionCode buildNo.toInteger()
         versionName "1.${buildNo}"
     }
 
-    // Sabit imza: her yeni sürüm eskisinin üzerine kurulabilsin diye
-    // depodaki standart Android hata ayıklama anahtarı kullanılır (parola: android).
+    def uploadPassword = System.getenv('UPLOAD_STORE_PASSWORD') ?: ''
+
     signingConfigs {
+        // Doğrudan kurulan APK: her yeni sürüm eskisinin üzerine kurulabilsin diye
+        // depodaki standart Android hata ayıklama anahtarı (parola: android).
         debug {
             storeFile file('debug.keystore')
             storePassword 'android'
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Google Play'e yüklenen paket: yükleme anahtarı depoda değildir.
+        // GitHub Actions onu UPLOAD_KEYSTORE_B64 gizli değişkeninden derleme sırasında oluşturur,
+        // parolası UPLOAD_STORE_PASSWORD gizli değişkenindedir.
+        release {
+            storeFile file('upload.keystore')
+            storePassword uploadPassword
+            keyAlias 'upload'
+            keyPassword uploadPassword
+        }
     }
 
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+        }
+        release {
+            minifyEnabled false
+            signingConfig uploadPassword ? signingConfigs.release : null
         }
     }
 

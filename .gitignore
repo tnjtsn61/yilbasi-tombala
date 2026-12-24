@@ -3,3 +3,7 @@ build/
 local.properties
 *.iml
 .idea/
+
+# Google Play yükleme anahtarı asla depoya girmez
+upload.keystore
+*.jks
