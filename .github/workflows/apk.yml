@@ -29,18 +29,18 @@ jobs:
         run: gradle assembleDebug -PbuildNo=${{ github.run_number }} --no-daemon
 
       - name: Google Play paketi (AAB)
-        if: env.UPLOAD_STORE_PASSWORD != ''
         env:
           UPLOAD_KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
         run: |
-          echo "$UPLOAD_KEYSTORE_B64" | base64 -d > app/upload.keystore
+          # Anahtar tanımlı değilse paket imzasız derlenir (yalnızca deneme) ve yayınlanmaz.
+          if [ -n "$UPLOAD_STORE_PASSWORD" ]; then echo "$UPLOAD_KEYSTORE_B64" | base64 -d > app/upload.keystore; fi
           gradle bundleRelease -PbuildNo=${{ github.run_number }} --no-daemon
           rm -f app/upload.keystore
 
       - name: Dosyaları adlandır
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk YilbasiTombalasi.apk
-          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
+          if [ -n "$UPLOAD_STORE_PASSWORD" ] && [ -f app/build/outputs/bundle/release/app-release.aab ]; then
             cp app/build/outputs/bundle/release/app-release.aab YilbasiTombalasi-GooglePlay.aab
           fi
 
